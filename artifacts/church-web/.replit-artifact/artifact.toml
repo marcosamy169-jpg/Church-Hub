@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Orthodox Church"
+version = "1.0.0"
+id = "artifacts/church-web"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21126
+
+[services.development]
+run = "pnpm --filter @workspace/church-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/church-web", "run", "build" ]
+publicDir = "artifacts/church-web/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21126"
+BASE_PATH = "/"

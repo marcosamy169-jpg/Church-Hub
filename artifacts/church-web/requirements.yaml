@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For elegant page transitions and section reveals"
+  "date-fns": "For formatting liturgical dates and times"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for intelligently merging tailwind classes"
+  "lucide-react": "For beautiful consistent iconography"
+
+images:
+  - path: "artifacts/church-web/public/images/hero-bg.png"
+    description: "Inside a majestic Orthodox church, golden chandeliers, incense smoke, deep blue and warm gold iconography, sacred atmosphere, photorealistic, elegant lighting"
+    aspect_ratio: "16:9"
+  - path: "artifacts/church-web/public/images/pattern-bg.png"
+    description: "Subtle seamless geometric Orthodox cross pattern in faint gold on off-white creamy background, elegant, minimal, textured"
+    aspect_ratio: "1:1"
+
+notes:
+  - Importing React Query hooks directly from @workspace/api-client-react as specified
+  - Utilizing a custom AdminContext to toggle CRUD operations for the demo

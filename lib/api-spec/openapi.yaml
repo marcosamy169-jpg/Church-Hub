@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Orthodox Church API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: livestream
+    description: Live stream management
+  - name: media
+    description: Media management (videos and photos)
+  - name: readings
+    description: Daily liturgical readings
+  - name: synaxarium
+    description: Coptic Synaxarium (Katamaros)
+  - name: library
+    description: Digital library (books and presentations)
+  - name: events
+    description: Church events
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,508 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /livestream:
+    get:
+      operationId: getLivestream
+      tags: [livestream]
+      summary: Get current live stream info
+      responses:
+        "200":
+          description: Livestream info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Livestream"
+    put:
+      operationId: updateLivestream
+      tags: [livestream]
+      summary: Update live stream info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLivestreamInput"
+      responses:
+        "200":
+          description: Updated livestream
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Livestream"
+
+  /media:
+    get:
+      operationId: listMedia
+      tags: [media]
+      summary: List all media items
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [video, photo, all]
+          description: Filter by media type
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category
+      responses:
+        "200":
+          description: List of media items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaItem"
+    post:
+      operationId: createMedia
+      tags: [media]
+      summary: Create a media item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMediaInput"
+      responses:
+        "201":
+          description: Created media item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaItem"
+
+  /media/{id}:
+    get:
+      operationId: getMedia
+      tags: [media]
+      summary: Get a media item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Media item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMedia
+      tags: [media]
+      summary: Update a media item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMediaInput"
+      responses:
+        "200":
+          description: Updated media item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaItem"
+    delete:
+      operationId: deleteMedia
+      tags: [media]
+      summary: Delete a media item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /readings:
+    get:
+      operationId: listReadings
+      tags: [readings]
+      summary: List daily readings
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Date to get readings for (defaults to today)
+      responses:
+        "200":
+          description: List of readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reading"
+    post:
+      operationId: createReading
+      tags: [readings]
+      summary: Create a daily reading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReadingInput"
+      responses:
+        "201":
+          description: Created reading
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reading"
+
+  /readings/{id}:
+    put:
+      operationId: updateReading
+      tags: [readings]
+      summary: Update a reading
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReadingInput"
+      responses:
+        "200":
+          description: Updated reading
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reading"
+    delete:
+      operationId: deleteReading
+      tags: [readings]
+      summary: Delete a reading
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /synaxarium:
+    get:
+      operationId: listSynaxarium
+      tags: [synaxarium]
+      summary: List synaxarium entries
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 13
+          description: Coptic month (1-13)
+        - name: day
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+          description: Coptic day
+      responses:
+        "200":
+          description: List of synaxarium entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SynaxariumEntry"
+    post:
+      operationId: createSynaxariumEntry
+      tags: [synaxarium]
+      summary: Create a synaxarium entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSynaxariumInput"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SynaxariumEntry"
+
+  /synaxarium/{id}:
+    get:
+      operationId: getSynaxariumEntry
+      tags: [synaxarium]
+      summary: Get a synaxarium entry by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Synaxarium entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SynaxariumEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateSynaxariumEntry
+      tags: [synaxarium]
+      summary: Update a synaxarium entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSynaxariumInput"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SynaxariumEntry"
+    delete:
+      operationId: deleteSynaxariumEntry
+      tags: [synaxarium]
+      summary: Delete a synaxarium entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /library:
+    get:
+      operationId: listLibraryItems
+      tags: [library]
+      summary: List all library items
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [book, presentation, all]
+          description: Filter by item type
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category
+      responses:
+        "200":
+          description: List of library items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LibraryItem"
+    post:
+      operationId: createLibraryItem
+      tags: [library]
+      summary: Create a library item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLibraryItemInput"
+      responses:
+        "201":
+          description: Created library item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryItem"
+
+  /library/{id}:
+    get:
+      operationId: getLibraryItem
+      tags: [library]
+      summary: Get a library item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Library item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateLibraryItem
+      tags: [library]
+      summary: Update a library item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLibraryItemInput"
+      responses:
+        "200":
+          description: Updated library item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryItem"
+    delete:
+      operationId: deleteLibraryItem
+      tags: [library]
+      summary: Delete a library item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List church events
+      parameters:
+        - name: upcoming
+          in: query
+          schema:
+            type: boolean
+          description: Filter upcoming events only
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventInput"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    put:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventInput"
+      responses:
+        "200":
+          description: Updated event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +547,479 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    Livestream:
+      type: object
+      properties:
+        id:
+          type: integer
+        isLive:
+          type: boolean
+        title:
+          type: string
+        youtubeUrl:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+        viewerCount:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - isLive
+        - title
+
+    UpdateLivestreamInput:
+      type: object
+      properties:
+        isLive:
+          type: boolean
+        title:
+          type: string
+        youtubeUrl:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+        viewerCount:
+          type: integer
+
+    MediaItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [video, photo]
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        category:
+          type: string
+        duration:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - url
+
+    CreateMediaInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [video, photo]
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        category:
+          type: string
+        duration:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - type
+        - title
+        - url
+
+    UpdateMediaInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        category:
+          type: string
+        duration:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    Reading:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        reference:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum: [gospel, epistle, psalm, prophecy, other]
+        language:
+          type: string
+        order:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - date
+        - title
+        - reference
+        - text
+        - type
+
+    CreateReadingInput:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        reference:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum: [gospel, epistle, psalm, prophecy, other]
+        language:
+          type: string
+        order:
+          type: integer
+      required:
+        - date
+        - title
+        - reference
+        - text
+        - type
+
+    UpdateReadingInput:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        reference:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum: [gospel, epistle, psalm, prophecy, other]
+        language:
+          type: string
+        order:
+          type: integer
+
+    SynaxariumEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        copticMonth:
+          type: integer
+          minimum: 1
+          maximum: 13
+        copticDay:
+          type: integer
+          minimum: 1
+          maximum: 30
+        copticMonthName:
+          type: string
+        title:
+          type: string
+        saint:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+        language:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - copticMonth
+        - copticDay
+        - title
+        - saint
+        - content
+
+    CreateSynaxariumInput:
+      type: object
+      properties:
+        copticMonth:
+          type: integer
+          minimum: 1
+          maximum: 13
+        copticDay:
+          type: integer
+          minimum: 1
+          maximum: 30
+        copticMonthName:
+          type: string
+        title:
+          type: string
+        saint:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+        language:
+          type: string
+      required:
+        - copticMonth
+        - copticDay
+        - title
+        - saint
+        - content
+
+    UpdateSynaxariumInput:
+      type: object
+      properties:
+        copticMonth:
+          type: integer
+        copticDay:
+          type: integer
+        copticMonthName:
+          type: string
+        title:
+          type: string
+        saint:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+        language:
+          type: string
+
+    LibraryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [book, presentation]
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+        fileUrl:
+          type: string
+        coverImageUrl:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        pageCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        downloadCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - fileUrl
+
+    CreateLibraryItemInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [book, presentation]
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+        fileUrl:
+          type: string
+        coverImageUrl:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        pageCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - type
+        - title
+        - fileUrl
+
+    UpdateLibraryItemInput:
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+        fileUrl:
+          type: string
+        coverImageUrl:
+          type: string
+        category:
+          type: string
+        language:
+          type: string
+        pageCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        isRecurring:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - startDate
+
+    CreateEventInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        isRecurring:
+          type: boolean
+      required:
+        - title
+        - startDate
+
+    UpdateEventInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        isRecurring:
+          type: boolean
